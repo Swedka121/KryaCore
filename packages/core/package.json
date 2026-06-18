@@ -1,0 +1,30 @@
+{
+  "name": "@kryacore/core",
+  "version": "0.0.2-0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "@org/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!**/*.tsbuildinfo"
+  ],
+  "bin": {
+    "krya": "./dist/cli.js"
+  },
+  "dependencies": {
+    "cac": "^7.0.0",
+    "jiti": "^2.4.2",
+    "murmurhash-es": "^0.1.1",
+    "zod": "^4.4.3"
+  }
+}

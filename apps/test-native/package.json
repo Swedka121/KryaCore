@@ -1,0 +1,8 @@
+{
+  "name": "@org/test-native",
+  "version": "0.0.2-0",
+  "private": true,
+  "dependencies": {
+    "@kryacore/core": "0.0.2-0"
+  }
+}
