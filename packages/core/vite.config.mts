@@ -45,7 +45,13 @@ export default defineConfig(() => ({
       formats: ['es' as const],
     },
     rolldownOptions: {
-      external: ['node:path', 'node:fs', 'node:fs/promises', 'jiti'],
+      external: [
+        'node:path',
+        'node:fs',
+        'node:fs/promises',
+        'jiti',
+        'typescript',
+      ],
     },
   },
 }));

@@ -62,7 +62,7 @@
   "release": {
     "projects": ["*", "!utils", "!@org/source"],
     "version": {
-      "preVersionCommand": "npx nx run-many -t build",
+      "preVersionCommand": "npx nx run-many -t build --projects \"tag:lib\" ",
       "preserveMatchingDependencyRanges": false
     }
   },

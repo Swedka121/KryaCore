@@ -3,8 +3,15 @@ import path from 'node:path';
 import fs from 'node:fs';
 import fsPr from 'node:fs/promises';
 import { createJiti } from 'jiti';
+import { Plugin } from './plugin/plugin.class';
 
-const relativePathRegex = /^(?:\.{1,2}[/\\])+[^<>:"|?*]+$/;
+export const corePluginSchema = z.object({
+  tsconfigPath: z.string().default('./tsconfig.json'),
+  extensions: z.array(z.string()).default(['.ts', '.tsx', '.js', '.jsx']),
+  include: z.array(z.string()).default(['**/*']),
+  exclude: z.array(z.string()).default(['**/*.test.{ts,js}', '**/*.d.ts']),
+  cache: z.boolean().default(true),
+});
 
 const schema = z.object({
   baseUrl: z.coerce
@@ -22,6 +29,8 @@ const schema = z.object({
   ignorePathPhrases: z
     .array(z.coerce.string())
     .default(['.git', '.kryacore', 'node_modules', 'config', 'dist']),
+  core: corePluginSchema,
+  plugins: z.array(z.instanceof(Plugin)).default([]),
 });
 type ConfigValues = z.infer<typeof schema>;
 
