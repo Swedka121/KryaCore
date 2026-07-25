@@ -1,18 +1,24 @@
+import { AstAnalyser } from '../ast/typescriptAnalyseRoot.ast';
+import { HashMapDif } from '../ast/writeCacheMap.ast';
 import { globalConfig } from '../config';
-import { CorePlugin } from './corePlugin';
-import { Plugin, PluginName } from './plugin.class';
+import { createCorePlugin } from './corePlugin';
+import { krya, Plugin } from './plugin.class';
 import { PluginContext } from './pluginContext';
+import { globalLogger } from '../logger.js';
+import { LibError } from '../libError';
 
 class PluginManager {
-  constructor() {
-    this.loadPlugin(CorePlugin);
-  }
+  private isMounted = false;
 
   public mount() {
+    globalLogger.info('Mount plugin manager!');
+    this.loadPlugin(createCorePlugin(globalConfig.getValue('core')));
     globalConfig.getValue('plugins').forEach((pl) => this.loadPlugin(pl));
+
+    this.isMounted = true;
   }
 
-  private plugins: Map<PluginName, Plugin<any>> = new Map();
+  private plugins: Map<krya.PluginName, Plugin<any>> = new Map();
   private get pluginsArray() {
     return Array.from(this.plugins.values());
   }
@@ -31,9 +37,13 @@ class PluginManager {
   }
 
   private newContext() {
+    if (!this.isMounted)
+      throw new LibError('Trying to create context before mounting!');
     return new PluginContext({
       plugin_core: {
         rootPath: globalConfig.getValue('baseUrl'),
+        astAnalyser: {} as unknown as AstAnalyser,
+        diff: {} as unknown as HashMapDif,
       },
     });
   }
@@ -49,10 +59,10 @@ class PluginManager {
         }
       }
     }
-    if (!success) throw new Error(errorText);
+    if (!success) throw new LibError(errorText);
   }
 
-  private runContext: PluginContext = this.newContext();
+  private runContext!: PluginContext;
 
   public async preAnalyse() {
     this.validateDeps();

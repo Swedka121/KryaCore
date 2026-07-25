@@ -44,13 +44,18 @@ export default defineConfig(() => ({
       fileName: (format, entryName) => `${entryName}.js`,
       formats: ['es' as const],
     },
+    ssr: true,
     rolldownOptions: {
       external: [
         'node:path',
         'node:fs',
         'node:fs/promises',
+        'node:util',
+        'winston',
         'jiti',
         'typescript',
+        'node:os',
+        'ts-morph',
       ],
     },
   },

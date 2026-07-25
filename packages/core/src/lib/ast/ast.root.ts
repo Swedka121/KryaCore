@@ -1,3 +1,4 @@
+import { AstAnalyser } from './typescriptAnalyseRoot.ast';
 import {
   compareHashMap,
   hashCodebase,
@@ -10,4 +11,8 @@ export const cache = {
   writeHashMapToFile,
   readHashMap,
   compareHashMap,
+} as const;
+
+export const ast = {
+  AstAnalyser,
 } as const;

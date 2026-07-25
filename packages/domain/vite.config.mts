@@ -10,6 +10,19 @@ export default defineConfig(() => ({
     dts({
       entryRoot: 'src',
       tsconfigPath: path.join(import.meta.dirname, 'tsconfig.lib.json'),
+      beforeWriteFile(filePath, content) {
+        const updatedContent = content.replace(
+          /(['"])(\.\.\/)*packages\/([^/]+).*?\1/g,
+          (match, quote, dotDot, packageName) => {
+            return `${quote}@kryacore/${packageName}${quote}`;
+          },
+        );
+
+        return {
+          filePath,
+          content: updatedContent,
+        };
+      },
     }),
   ],
   // Uncomment this if you are using workers.
@@ -36,7 +49,7 @@ export default defineConfig(() => ({
     },
     rolldownOptions: {
       // External packages that should not be bundled into your library.
-      external: [],
+      external: ['@kryacore/core'],
     },
   },
 }));

@@ -1,0 +1,6 @@
+{
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "js/ts.tsserver.maxMemory": 4096,
+  "js/ts.preferences.includePackageJsonAutoImports": "on",
+  "js/ts.suggest.completeFunctionCalls": true
+}

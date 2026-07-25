@@ -1,16 +1,18 @@
 import z from 'zod';
 import { PluginContext } from './pluginContext';
+import { LibError } from '../libError';
 
-export type PluginHookFunction<PluginConfig extends Record<string, unknown>> = (
-  cnf: PluginConfig,
-  context: PluginContext,
-) => void | Promise<void>;
+// eslint-disable-next-line @typescript-eslint/no-namespace
+export declare namespace krya {
+  type PluginHookFunction<PluginConfig extends Record<string, unknown>> = (
+    cnf: PluginConfig,
+    context: PluginContext,
+  ) => void | Promise<void>;
 
-export type PluginName = `plugin_${string}`;
+  type PluginName = `plugin_${string}`;
+}
 
-export abstract class Plugin<
-  ConfSchema extends z.ZodObject<any> = z.ZodObject<any>,
-> {
+export abstract class Plugin<ConfSchema extends z.ZodObject = z.ZodObject> {
   constructor(config: z.output<ConfSchema>) {
     this.config = config;
   }
@@ -18,7 +20,7 @@ export abstract class Plugin<
   private init() {
     const result = this.configSchema.safeParse(this.config);
     if (!result.success)
-      throw new Error(
+      throw new LibError(
         `Plugin ${this.name} configuration failed: ${z.prettifyError(result.error)}`,
       );
 
@@ -30,14 +32,25 @@ export abstract class Plugin<
   }
 
   /* Metadata */
-  public abstract readonly name: PluginName;
+  public abstract readonly name: krya.PluginName;
   public abstract readonly description: string;
-  public readonly depsPlugins: PluginName[] = ['plugin_core'];
+  public readonly depsPlugins: krya.PluginName[] = ['plugin_core'];
   protected abstract readonly configSchema: ConfSchema;
   public config: z.output<ConfSchema>;
 
   /* Hooks */
-  public abstract preAnalyse: PluginHookFunction<z.output<ConfSchema>>;
-  public abstract afterAnalyse: PluginHookFunction<z.output<ConfSchema>>;
-  public abstract analyse: PluginHookFunction<z.output<ConfSchema>>;
+  public abstract preAnalyse(
+    cnf: z.output<ConfSchema>,
+    ctx: PluginContext,
+  ): void | Promise<void>;
+
+  public abstract analyse(
+    cnf: z.output<ConfSchema>,
+    ctx: PluginContext,
+  ): void | Promise<void>;
+
+  public abstract afterAnalyse(
+    cnf: z.output<ConfSchema>,
+    ctx: PluginContext,
+  ): void | Promise<void>;
 }

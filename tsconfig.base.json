@@ -1,13 +1,13 @@
 {
   "compilerOptions": {
-    "composite": true,
-    "declarationMap": true,
-    "emitDeclarationOnly": true,
+    "composite": false,
+    "declarationMap": false,
+    "emitDeclarationOnly": false,
     "importHelpers": true,
     "isolatedModules": true,
     "lib": ["es2022"],
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "noEmitOnError": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
@@ -15,10 +15,13 @@
     "noUnusedLocals": true,
     "skipLibCheck": true,
     "strict": true,
+    "noImplicitAny": true,
+    "strictFunctionTypes": true,
     "target": "es2022",
     "customConditions": ["@org/source"],
     "paths": {
-      "@kryacore/core": ["./packages/core/index.ts"]
+      "@kryacore/core": ["./packages/core/index.ts"],
+      "@kryacore/domain": ["./packages/domain/index.ts"]
     }
   }
 }

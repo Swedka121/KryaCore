@@ -22,7 +22,8 @@
     "@kryacore/core": "*"
   },
   "peerDependencies": {
-    "@kryacore/core": "*"
+    "@kryacore/core": "*",
+    "zod": "4.4.3"
   },
   "dependencies": {}
 }
