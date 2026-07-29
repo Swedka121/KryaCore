@@ -15,8 +15,6 @@ export const corePluginSchema = z.object({
   cache: z.boolean().default(true),
 });
 
-type PublicPlugin = InstanceType<typeof Plugin>;
-
 const schema = z.object({
   baseUrl: z.coerce
     .string()

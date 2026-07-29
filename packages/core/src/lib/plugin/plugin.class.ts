@@ -1,6 +1,7 @@
 import z from 'zod';
 import { PluginContext } from './pluginContext';
 import { LibError } from '../libError';
+import { FileSystem } from '../systemFiles/fileSystem.class';
 
 // eslint-disable-next-line @typescript-eslint/no-namespace
 export declare namespace krya {
@@ -17,7 +18,7 @@ export abstract class Plugin<ConfSchema extends z.ZodObject = z.ZodObject> {
     this.config = config;
   }
 
-  private init() {
+  private async init() {
     const result = this.configSchema.safeParse(this.config);
     if (!result.success)
       throw new LibError(
@@ -25,10 +26,18 @@ export abstract class Plugin<ConfSchema extends z.ZodObject = z.ZodObject> {
       );
 
     this.config = result.data;
+
+    this.fileSystem = await this.initializeFileSystem();
   }
 
-  callInit() {
-    this.init();
+  async callInit() {
+    await this.init();
+  }
+
+  /* Fs */
+  protected fileSystem!: FileSystem;
+  protected initializeFileSystem(): Promise<FileSystem> {
+    return FileSystem.create(this.name, true);
   }
 
   /* Metadata */

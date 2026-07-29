@@ -24,7 +24,7 @@ function c(
 
       if (kryacoreShouldBeInitialized) {
         await globalConfig.read();
-        globalPluginManager.mount();
+        await globalPluginManager.mount();
       }
 
       await body(globalConfig, ...args);

@@ -1,9 +1,9 @@
 import fsPr from 'node:fs/promises';
-import fs from 'node:fs';
 import path from 'node:path';
 import { murmurHashV3 } from 'murmurhash-es';
 import { globalConfig } from '../config';
-import { utils } from '../utils/utils.root';
+import { FileSystem } from '../systemFiles/fileSystem.class';
+import { globalLogger } from '../logger';
 
 export type HashNode = { hash: string; path: string };
 export type HashMap = { global: string; map: HashNode[] };
@@ -58,9 +58,7 @@ export async function hashCodebase(dirPath: string): Promise<HashMap> {
           path,
           hash: fileHash,
         });
-      } catch (e) {
-        continue;
-      }
+      } catch (e) {}
     }
   }
 
@@ -76,11 +74,11 @@ export async function hashCodebase(dirPath: string): Promise<HashMap> {
   };
 }
 
-export async function writeHashMapToFile(hashMap: HashMap) {
-  const folder = utils.folder.getCacheFolderPath();
-  const file = path.join(folder, 'hashMap.json');
-
-  await fsPr.writeFile(file, JSON.stringify(hashMap), 'utf-8');
+export async function writeHashMapToFile(
+  hashMap: HashMap,
+  fileSystem: FileSystem,
+): Promise<void> {
+  await fileSystem.writeObject('hashmap_cache.json', hashMap);
 }
 
 export function compareHashMap(map1: HashMap, map2: HashMap): HashMapDif {
@@ -115,11 +113,13 @@ export function compareHashMap(map1: HashMap, map2: HashMap): HashMapDif {
   return { isChanged: true, append, changed, deleted };
 }
 
-export async function readHashMap() {
-  const folder = utils.folder.getCacheFolderPath();
-  const file = path.join(folder, 'hashMap.json');
-
-  if (!fs.existsSync(file)) return;
-
-  return JSON.parse(await fsPr.readFile(file, 'utf-8'));
+export async function readHashMap(
+  fileSystem: FileSystem,
+): Promise<HashMap | undefined> {
+  return await fileSystem.readJson<HashMap>('hashmap_cache.json', {
+    onFileNotExists: (fileName) => {
+      globalLogger.info('Hash map is not exists');
+      return;
+    },
+  });
 }

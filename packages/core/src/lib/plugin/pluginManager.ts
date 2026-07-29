@@ -10,10 +10,17 @@ import { LibError } from '../libError';
 class PluginManager {
   private isMounted = false;
 
-  public mount() {
+  public async mount() {
     globalLogger.info('Mount plugin manager!');
-    this.loadPlugin(createCorePlugin(globalConfig.getValue('core')));
-    globalConfig.getValue('plugins').forEach((pl) => this.loadPlugin(pl));
+
+    const plugins = [
+      createCorePlugin(globalConfig.getValue('core')),
+      ...globalConfig.getValue('plugins'),
+    ];
+
+    for (const plugin of plugins) {
+      await this.loadPlugin(plugin);
+    }
 
     this.isMounted = true;
   }
@@ -30,10 +37,11 @@ class PluginManager {
     }));
   }
 
-  public loadPlugin(plugin: Plugin<any>) {
-    plugin.callInit();
-
+  public async loadPlugin(plugin: Plugin<any>) {
+    await plugin.callInit();
     this.plugins.set(plugin.name, plugin);
+
+    globalLogger.info(`Plugin ${plugin.name} loaded`);
   }
 
   private newContext() {
