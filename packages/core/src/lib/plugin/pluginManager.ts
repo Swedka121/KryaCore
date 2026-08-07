@@ -51,6 +51,7 @@ class PluginManager {
       plugin_core: {
         rootPath: globalConfig.getValue('baseUrl'),
         astAnalyser: {} as unknown as AstAnalyser,
+        diffProvided: false,
         diff: {} as unknown as HashMapDif,
       },
     });
