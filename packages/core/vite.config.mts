@@ -1,30 +1,11 @@
 /// <reference types='vitest' />
+// @ts-ignore
 import { defineConfig } from 'vite';
-import dts from 'vite-plugin-dts';
-import * as path from 'path';
-import { chmodSync } from 'node:fs';
 
 export default defineConfig(() => ({
+  // @ts-ignore
   root: import.meta.dirname,
   cacheDir: '../../node_modules/.vite/packages/core',
-  plugins: [
-    dts({
-      entryRoot: 'src',
-      tsconfigPath: path.join(import.meta.dirname, 'tsconfig.lib.json'),
-    }),
-    {
-      name: 'make-cli-executable',
-      closeBundle() {
-        try {
-          const cliPath = path.join(import.meta.dirname, 'dist/cli.js');
-          chmodSync(cliPath, '755'); // Надає права читання та виконання (rwxr-xr-x)
-          console.log('🚀 CLI permissions set to executable!');
-        } catch (err) {
-          console.error('❌ Failed to set CLI permissions:', err);
-        }
-      },
-    },
-  ],
   // Uncomment this if you are using workers.
   // worker: {
   //  plugins: [],
@@ -39,7 +20,7 @@ export default defineConfig(() => ({
       transformMixedEsModules: true,
     },
     lib: {
-      entry: { index: 'src/index.ts', cli: 'src/lib/cli.ts' },
+      entry: { index: 'src/index.ts', server: 'src/lib/server.ts' },
       name: '@kryacore/core',
       fileName: (format, entryName) => `${entryName}.js`,
       formats: ['es' as const],

@@ -12,21 +12,25 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
+    },
+    "./server": {
+      "@org/source": "./src/lib/server.ts",
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js",
+      "default": "./dist/server.js"
     }
   },
   "files": [
     "dist",
     "!**/*.tsbuildinfo"
   ],
-  "bin": {
-    "krya": "./dist/cli.js"
-  },
   "peerDependencies": {
     "jiti": "^2.4.2",
     "ts-morph": "28.0.0"
   },
   "dependencies": {
     "cac": "^7.0.0",
+    "express": "^4.22.1",
     "jiti": "^2.4.2",
     "murmurhash-es": "^0.1.1",
     "ts-morph": "28.0.0",

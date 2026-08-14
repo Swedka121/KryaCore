@@ -17,11 +17,12 @@
     "strict": true,
     "noImplicitAny": true,
     "strictFunctionTypes": true,
-    "target": "es2022",
+    "target": "esnext",
     "customConditions": ["@org/source"],
     "paths": {
       "@kryacore/core": ["./packages/core/index.ts"],
-      "@kryacore/domain": ["./packages/domain/index.ts"]
+      "@kryacore/domain": ["./packages/domain/index.ts"],
+      "@kryacore/cli": ["./packages/cli/src/index.ts"]
     }
   }
 }

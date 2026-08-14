@@ -59,7 +59,7 @@ export class Config {
       { name: '.kryacore.json', parser: 'json' },
     ];
 
-    const projectRoot = process.env['INIT_CWD'] || process.cwd();
+    const projectRoot = process.cwd();
 
     let finded = false;
     for (const { name, parser } of configFiles) {
