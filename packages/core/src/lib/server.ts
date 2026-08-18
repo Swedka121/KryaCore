@@ -1,5 +1,11 @@
-import express from 'express';
-import { globalLogger } from './logger';
+import express, { Router } from 'express';
+import {
+  connectLog,
+  disconnectLog,
+  globalLogger,
+  mountFileTransporter,
+  TLogSendFun,
+} from './logger';
 import { globalConfig } from './config';
 import { folder } from './utils/frameworkFolder.utils';
 import { globalPluginManager } from './plugin/pluginManager';
@@ -17,6 +23,8 @@ function start(port: number) {
 
       // Server main pipeline initialization
       await globalConfig.read();
+
+      mountFileTransporter();
 
       if (!folder.isInitialized()) {
         await folder.initFrameworkFolder();
@@ -41,5 +49,44 @@ function start(port: number) {
     }
   });
 }
+
+server.post('/kill', (req, res) => {
+  res.json({ success: true, message: 'Server is stopping...' });
+
+  setTimeout(() => {
+    process.exit(0);
+  }, 100);
+});
+
+const apiV1 = Router();
+
+apiV1.get('/logs/stream', (req, res) => {
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache',
+    Connection: 'keep-alive',
+    'X-Accel-Buffering': 'no',
+  });
+
+  const send: TLogSendFun = (info) =>
+    res.write(`data: ${JSON.stringify(info)}\n\n`);
+
+  const heartbeat = setInterval(() => {
+    res.write(`: ping`);
+  }, 15000);
+
+  connectLog(send);
+
+  res.on('close', () => {
+    clearInterval(heartbeat);
+    disconnectLog(send);
+  });
+});
+
+apiV1.get('/ping', (req, res) => {
+  res.send('Pong!').status(200);
+});
+
+server.use('/api/v1', apiV1);
 
 start(13773);

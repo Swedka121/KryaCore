@@ -9,6 +9,7 @@ import type { Axios } from 'xior';
 import axios from 'xior';
 import pkg from '../../package.json' with { type: 'json' };
 import { fileURLToPath } from 'node:url';
+import { createEventSource } from 'eventsource-client';
 
 const cli = cac('krya');
 
@@ -25,8 +26,6 @@ interface ServerMetadata {
 }
 
 const c = (callback: commandCallback) => {
-  //TODO check lockfile location
-
   return async (...args: any) => {
     try {
       const pathOfLockFile = path.join(
@@ -87,7 +86,29 @@ const c = (callback: commandCallback) => {
 
 cli.command('start', 'Start server').action(
   c(async (serverMetadata, client, args) => {
-    console.log('Server started');
+    console.log('Server started. Connecting logs...');
+
+    const es = createEventSource(
+      `http://localhost:${serverMetadata.port}/api/v1/logs/stream`,
+    );
+
+    for await (const { data } of es) {
+      const { message, level } = JSON.parse(data) as {
+        message: string;
+        level: string;
+      };
+
+      console.log(level, message);
+    }
+  }),
+);
+
+cli.command('stop', 'Stop the server').action(
+  c(async (serverMetadata, client, args) => {
+    const res = await client.post('/kill');
+    console.log(res.data.message);
+
+    return 0;
   }),
 );
 

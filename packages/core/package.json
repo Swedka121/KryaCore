@@ -35,6 +35,7 @@
     "murmurhash-es": "^0.1.1",
     "ts-morph": "28.0.0",
     "winston": "^3.19.0",
+    "winston-transport": "^4.9.0",
     "zod": "^4.4.3"
   }
 }

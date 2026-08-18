@@ -6,6 +6,39 @@ import { krya, Plugin } from './plugin.class';
 import { PluginContext } from './pluginContext';
 import { globalLogger } from '../logger.js';
 import { LibError } from '../libError';
+import { AsyncLocalStorage } from 'node:async_hooks';
+
+enum ETypeOfCall {
+  Trigger = 'Trigger',
+  Action = 'Action',
+}
+
+enum ELifecycleStage {
+  Registration = 'Registration',
+  Reaction = 'Reaction',
+  Run = 'Run',
+  AfterRun = 'AfterRun',
+}
+
+interface ITreeOfCallsNode {
+  id: string;
+  parentId: string | null;
+  root: boolean;
+  plugin_name: string;
+  typeOfCall: ETypeOfCall;
+  timestamp: number;
+  nameOfCall: string | null;
+}
+
+interface IPluginManagerStorage {
+  lifecycleId: string;
+  lifecycleStage: ELifecycleStage;
+  current_pluginName: string;
+  treeOfCalls: ITreeOfCallsNode[];
+  currentNodeId: string | null;
+}
+
+const pluginManagerStorager = new AsyncLocalStorage<IPluginManagerStorage>();
 
 class PluginManager {
   private isMounted = false;

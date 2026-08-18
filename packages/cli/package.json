@@ -5,6 +5,7 @@
   "main": "./index.js",
   "types": "./index.d.ts",
   "dependencies": {
+    "eventsource-client": "^1.2.0",
     "xior": "^0.8.4"
   },
   "bin": {

@@ -33,6 +33,7 @@ const schema = z.object({
     .default(['.git', '.kryacore', 'node_modules', 'config', 'dist']),
   core: corePluginSchema.default(() => corePluginSchema.parse({})),
   plugins: z.array(z.instanceof(Plugin)).default([]),
+  saveLogs: z.boolean().default(false),
 });
 
 type ConfigInput = z.input<typeof schema>;
@@ -85,7 +86,6 @@ export class Config {
             throw new LibError(
               `Config values dismatch in ${name}, do you use defineConfig? Errors ${z.prettifyError(result.error)}`,
             );
-          globalLogger.info({});
           this.values = result.data;
         } else {
           const text = (await fsPr.readFile(_path)).toString();
