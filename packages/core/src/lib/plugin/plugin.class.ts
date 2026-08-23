@@ -1,13 +1,13 @@
 import z from 'zod';
-import { PluginContext } from './pluginContext';
 import { LibError } from '../libError';
 import { FileSystem } from '../systemFiles/fileSystem.class';
+import { globalLogger } from '../logger';
+import { TriggersManager } from './triggersManager.class';
 
 // eslint-disable-next-line @typescript-eslint/no-namespace
 export declare namespace krya {
   type PluginHookFunction<PluginConfig extends Record<string, unknown>> = (
     cnf: PluginConfig,
-    context: PluginContext,
   ) => void | Promise<void>;
 
   type PluginName = `plugin_${string}`;
@@ -30,6 +30,10 @@ export abstract class Plugin<ConfSchema extends z.ZodObject = z.ZodObject> {
     this.fileSystem = await this.initializeFileSystem();
   }
 
+  get logger() {
+    return globalLogger.child({ pluginName: this.name });
+  }
+
   async callInit() {
     await this.init();
   }
@@ -48,18 +52,17 @@ export abstract class Plugin<ConfSchema extends z.ZodObject = z.ZodObject> {
   public config: z.output<ConfSchema>;
 
   /* Hooks */
-  public abstract preAnalyse(
-    cnf: z.output<ConfSchema>,
-    ctx: PluginContext,
-  ): void | Promise<void>;
+  public abstract registration(
+    triggersManager: TriggersManager,
+    cnf: typeof this.config,
+  ): void;
 
-  public abstract analyse(
-    cnf: z.output<ConfSchema>,
-    ctx: PluginContext,
-  ): void | Promise<void>;
+  public abstract reaction(
+    triggersManager: TriggersManager,
+    cnf: typeof this.config,
+  ): void;
 
-  public abstract afterAnalyse(
-    cnf: z.output<ConfSchema>,
-    ctx: PluginContext,
-  ): void | Promise<void>;
+  public abstract run(): void;
+
+  public abstract afterRun(): void;
 }

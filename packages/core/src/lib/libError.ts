@@ -1,3 +1,6 @@
+import { parseJson } from 'ajv/dist/runtime/parseJson';
+import message = parseJson.message;
+
 export class LibError extends Error {
   constructor(msg: unknown) {
     let message = msg;
@@ -7,6 +10,10 @@ export class LibError extends Error {
 
     super(message as string);
     this.name = 'LibError';
+  }
+
+  static throw(msg: unknown): never {
+    throw new LibError(message);
   }
 
   private static serialize(

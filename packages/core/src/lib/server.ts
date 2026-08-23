@@ -68,6 +68,8 @@ apiV1.get('/logs/stream', (req, res) => {
     'X-Accel-Buffering': 'no',
   });
 
+  globalLogger.info('New logger client added');
+
   const send: TLogSendFun = (info) =>
     res.write(`data: ${JSON.stringify(info)}\n\n`);
 
@@ -77,10 +79,15 @@ apiV1.get('/logs/stream', (req, res) => {
 
   connectLog(send);
 
-  res.on('close', () => {
+  const disconnect = () => {
     clearInterval(heartbeat);
     disconnectLog(send);
-  });
+    globalLogger.info('Logger client disconnected');
+  };
+
+  res.on('close', disconnect);
+  res.on('error', disconnect);
+  res.on('end', disconnect);
 });
 
 apiV1.get('/ping', (req, res) => {

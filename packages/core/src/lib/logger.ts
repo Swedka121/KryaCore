@@ -60,8 +60,8 @@ export const globalLogger = createLogger({
   format: format.combine(
     format.colorize({ all: true }),
     format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
-    format.printf(({ level, message, timestamp, app }) => {
-      return `[${app}] ${timestamp} ${level}: ${message}`;
+    format.printf(({ level, message, timestamp, app, pluginName }) => {
+      return `[${app}${pluginName ? `:${pluginName}` : ''}] ${timestamp} ${level}: ${message}`;
     }),
   ),
 });
